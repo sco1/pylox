@@ -1,7 +1,7 @@
 # pylox
-[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/sco1-pylox/0.5.2?logo=python&logoColor=FFD43B)](https://pypi.org/project/sco1-pylox/)
-[![PyPI](https://img.shields.io/pypi/v/sco1-pylox?logo=Python&logoColor=FFD43B)](https://pypi.org/project/sco1-pylox/)
-[![PyPI - License](https://img.shields.io/pypi/l/sco1-pylox?color=magenta)](https://github.com/sco1/sco1-pylox/blob/main/LICENSE)
+[![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fsco1%2Fpylox%2Frefs%2Fheads%2Fmain%2Fpyproject.toml&logo=python&logoColor=FFD43B)](https://github.com/sco1/pylox/blob/main/pyproject.toml)
+[![GitHub Release](https://img.shields.io/github/v/release/sco1/pylox)](https://github.com/sco1/pylox/releases)
+[![GitHub License](https://img.shields.io/github/license/sco1/pylox?color=magenta)](https://github.com/sco1/pylox/blob/main/LICENSE)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/sco1/pylox/main.svg)](https://results.pre-commit.ci/latest/github/sco1/pylox/main)
 
 ## Introduction

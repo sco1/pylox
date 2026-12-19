@@ -87,7 +87,7 @@ class Lox:
         # Adjust the lineno to account for any inserted source code from include directive(s)
         if self.preprocessor and self.preprocessor.has_includes:
             if line <= self.preprocessor.n_included_lines:
-                pre = f"[bold magenta](Error in included source)[/bold magenta] {line+1}:{col+1}: "
+                pre = f"[bold magenta](Error in included source)[/bold magenta] {line + 1}:{col + 1}: "  # noqa: E501
                 # Find which include statement we came from
                 for include in self.preprocessor.import_metadata:
                     if line in include.line_range:
@@ -100,7 +100,7 @@ class Lox:
                 # Not the best error message in some cases, but is workable for now
                 line -= self.preprocessor.n_included_lines
 
-        return f"{line+1}:{col+1}: {pre}[bold red]{err}[/bold red]"
+        return f"{line + 1}:{col + 1}: {pre}[bold red]{err}[/bold red]"
 
     def report_error(self, err: LoxException) -> None:
         """Report a general exception to the terminal."""

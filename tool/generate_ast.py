@@ -119,7 +119,7 @@ def _gen_classdef(
         components.append(
             (
                 f"{INDENT}def accept(self, visitor: VisitorProtocol) -> t.Any:\n"
-                f"{INDENT*2}return visitor.visit_{class_name}(self)"
+                f"{INDENT * 2}return visitor.visit_{class_name}(self)"
             )
         )
     else:
@@ -128,7 +128,7 @@ def _gen_classdef(
             (
                 f"{INDENT}@abstractmethod\n"
                 f"{INDENT}def accept(self, visitor: VisitorProtocol) -> t.Any:\n"
-                f"{INDENT*2}return NotImplemented"
+                f"{INDENT * 2}return NotImplemented"
             )
         )
 
