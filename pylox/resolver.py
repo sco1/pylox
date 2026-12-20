@@ -1,4 +1,3 @@
-import typing as t
 from collections import abc
 from enum import Enum, auto
 
