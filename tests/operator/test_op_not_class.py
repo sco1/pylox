@@ -13,7 +13,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["False", "False"]
+EXPECTED_STDOUTS = ["false", "false"]
 
 
 def test_not_class(capsys: pytest.CaptureFixture) -> None:

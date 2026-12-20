@@ -43,13 +43,18 @@ def stringify(obj: t.Any) -> str:
     """
     Return the string representation of the provided object.
 
-    With the exception of `None`, which is special cased to `"nil"`, this just falls back to
-    Python's string representation.
+    `None`, `True`, and `False` are mapped to their Lox spellings (`"nil"`, `"true"`, `"false"`);
+    everything else falls back to Python's string representation.
     """
-    if obj is None:
-        return "nil"
-
-    return str(obj)
+    match obj:
+        case None:
+            return "nil"
+        case True:
+            return "true"
+        case False:
+            return "false"
+        case _:
+            return str(obj)
 
 
 def _lox_eq(left: BoolEq, right: BoolEq) -> bool:

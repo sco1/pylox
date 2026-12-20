@@ -18,7 +18,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["False", "nil", "ok", "ok", "ok"]
+EXPECTED_STDOUTS = ["false", "nil", "ok", "ok", "ok"]
 
 
 def test_and_truth(capsys: pytest.CaptureFixture) -> None:

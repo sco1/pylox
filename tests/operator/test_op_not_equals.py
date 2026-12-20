@@ -25,16 +25,16 @@ TEST_SRC = dedent(
 )
 
 EXPECTED_STDOUTS = [
-    "False",
-    "False",
-    "True",
-    "False",
-    "True",
-    "False",
-    "True",
-    "True",
-    "True",
-    "True",
+    "false",
+    "false",
+    "true",
+    "false",
+    "true",
+    "false",
+    "true",
+    "true",
+    "true",
+    "true",
 ]
 
 

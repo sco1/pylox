@@ -19,4 +19,4 @@ def test_not(src: str, truth_val: bool, capsys: pytest.CaptureFixture) -> None:
     assert not interpreter.had_runtime_error
 
     all_out = capsys.readouterr().out.strip()
-    assert all_out == str(truth_val)
+    assert all_out == str(truth_val).lower()  # lox grammar uses 'true' and 'false'

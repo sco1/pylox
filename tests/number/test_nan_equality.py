@@ -18,7 +18,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["False", "True", "False", "True"]
+EXPECTED_STDOUTS = ["false", "true", "false", "true"]
 
 
 def test_nan_equality(capsys: pytest.CaptureFixture) -> None:
