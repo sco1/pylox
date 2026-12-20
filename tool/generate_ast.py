@@ -32,8 +32,11 @@ PROTOCOL_IMPORT_BLOCK = dedent(
     from pylox import grammar"""
 )
 
+# Use positional only parameters so we can match the protocol without having to use "expr" for both
+# expression & statement visitors. Ideally we'd give them each their own names, but this keeps the
+# protocol simple
 VISIT_PATTERN = (
-    "{indent}def visit_{class_name}(self, expr: grammar.{class_name}) -> t.Any:\n"
+    "{indent}def visit_{class_name}(self, expr: grammar.{class_name}, /) -> t.Any:\n"
     "{indent}{indent}...\n"
 )
 

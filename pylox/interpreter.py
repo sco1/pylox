@@ -1,6 +1,8 @@
 import typing as t
+from collections import abc
 
 import rich
+from rich.markup import escape
 
 from pylox import grammar
 from pylox.builtins.py_builtins import load_builtins
@@ -19,7 +21,7 @@ def print(obj: t.Any) -> None:
     Without escaping first, Rich will print e.g. `LoxArray(1)` as an empty string because it
     interprets `[nil]` as a markup tag instead of our array
     """
-    rich.print(rich.markup.escape(str(obj)))
+    rich.print(escape(str(obj)))
 
 
 def is_truthy(obj: t.Any) -> bool:
@@ -78,10 +80,10 @@ class Interpreter:
 
         # Environment changes as we change scopes, so we want to keep globals separate
         self.globals = load_builtins(Environment())
-        self._environment = self.globals
+        self._environment: Environment = self.globals
         self._locals: dict[grammar.Expr, int] = {}
 
-    def interpret(self, statements: t.Sequence[t.Union[grammar.Expr, grammar.Stmt]]) -> list[t.Any]:
+    def interpret(self, statements: abc.Sequence[grammar.Stmt]) -> list[t.Any]:
         retvals = []
         try:
             for statement in statements:
@@ -109,7 +111,7 @@ class Interpreter:
 
         raise LoxRuntimeError(operator, "Operands must be numbers.")
 
-    def _evaluate(self, expr: t.Union[grammar.Expr, grammar.Stmt]) -> t.Any:
+    def _evaluate(self, expr: grammar.Expr | grammar.Stmt) -> t.Any:
         return expr.accept(self)
 
     def _execute_block(self, statements: list[grammar.Stmt], environment: Environment) -> None:
@@ -157,6 +159,7 @@ class Interpreter:
 
         if superclass is not None:
             # Pop the environment so we get back to the current class definition
+            assert self._environment.enclosing is not None, "Enclosing env should be defined"
             self._environment = self._environment.enclosing
 
         self._environment.assign(stmt.name, new_class)
@@ -227,7 +230,7 @@ class Interpreter:
     def visit_Grouping(self, expr: grammar.Grouping) -> t.Any:
         return self._evaluate(expr.expr_expression)
 
-    def visit_Unary(self, expr: grammar.Unary) -> t.Union[float, bool]:
+    def visit_Unary(self, expr: grammar.Unary) -> float | bool:
         right = self._evaluate(expr.expr_right)
         match expr.token_operator.token_type:
             case TokenType.MINUS:
@@ -255,7 +258,7 @@ class Interpreter:
 
         return value
 
-    def visit_Binary(self, expr: grammar.Binary) -> t.Union[float, str, None]:
+    def visit_Binary(self, expr: grammar.Binary) -> float | str | None:
         # Unless otherwise stated, left/right expressions are supposed to end up as numbers
         left = self._evaluate(expr.expr_left)
         right = self._evaluate(expr.expr_right)

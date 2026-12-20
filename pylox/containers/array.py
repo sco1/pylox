@@ -159,30 +159,30 @@ class LoxArray(LoxContainer):
 
         return f"[{', '.join(out_contents)}]"
 
-    def get(self, method_name: Token) -> LoxCallable:
+    def get(self, name: Token) -> LoxCallable:
         """Dispatch the matching Array method, or raise `LoxRuntimeError` if not defined."""
         try:
             # Check base indexing operations first
-            return super().get(method_name)
+            return super().get(name)
         except LoxRuntimeError:
             pass
 
-        match method_name.lexeme:
+        match name.lexeme:
             case "append":
-                return _Append(self, method_name)
+                return _Append(self, name)
             case "appendleft":
-                return _AppendLeft(self, method_name)
+                return _AppendLeft(self, name)
             case "clear":
-                return _Clear(self, method_name)
+                return _Clear(self, name)
             case "join":
-                return _Join(self, method_name)
+                return _Join(self, name)
             case "pop":
-                return _Pop(self, method_name)
+                return _Pop(self, name)
             case "popleft":
-                return _PopLeft(self, method_name)
+                return _PopLeft(self, name)
             case "reverse":
-                return _Reverse(self, method_name)
+                return _Reverse(self, name)
             case "slice":
-                return _Slice(self, method_name)
+                return _Slice(self, name)
             case _:
-                raise LoxRuntimeError(method_name, f"Undefined method: '{method_name.lexeme}'.")
+                raise LoxRuntimeError(name, f"Undefined method: '{name.lexeme}'.")

@@ -14,7 +14,7 @@ class AstPrinter:
 
     def dump(self, expr: grammar.Expr) -> str:
         """Return a formatted dump of the tree in `expr`."""
-        return expr.accept(self)  # type: ignore[no-any-return]
+        return expr.accept(self)
 
     def visit_Binary(self, expr: grammar.Binary) -> str:
         return self._parenthesize(expr.token_operator.lexeme, expr.expr_left, expr.expr_right)

@@ -58,16 +58,16 @@ class LoxContainer(LoxInstance):
     def __str__(self) -> str:
         return str(self.fields)
 
-    def get(self, method_name: Token) -> LoxCallable:
+    def get(self, name: Token) -> LoxCallable:
         """Define basic setting & indexing methods."""
-        match method_name.lexeme:
+        match name.lexeme:
             case "get":
-                return _ContainerGetter(self, method_name)
+                return _ContainerGetter(self, name)
             case "set":
-                return _ContainerSetter(self, method_name)
+                return _ContainerSetter(self, name)
             case _:
-                raise LoxRuntimeError(method_name, f"Undefined method: '{method_name.lexeme}'")
+                raise LoxRuntimeError(name, f"Undefined method: '{name.lexeme}'")
 
-    def set(self, name: Token, val: t.Any) -> None:
+    def set(self, name: Token, value: t.Any) -> None:
         """Block `Set` expression, all methods dispatched by `Get` expressions."""
-        raise LoxRuntimeError(val, "Cannot add properties to LoxSet.")
+        raise LoxRuntimeError(name, "Cannot add properties to containers.")

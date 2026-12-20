@@ -23,7 +23,8 @@ class Environment:
         """
         env = self
         for _ in range(distance):
-            env = env.enclosing  # type: ignore[assignment]
+            assert env.enclosing is not None, "Resolver guarantees scope depth"
+            env = env.enclosing
 
         return env
 

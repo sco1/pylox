@@ -651,7 +651,7 @@ dev = [
     { name = "pytest-check", specifier = "~=3.2" },
     { name = "pytest-cov", specifier = "~=7.0" },
     { name = "pytest-randomly", specifier = "~=5.1" },
-    { name = "ruff", specifier = "~=0.9" },
+    { name = "ruff", specifier = "~=0.17" },
     { name = "sco1-bumper", specifier = "~=2.0" },
     { name = "tox", specifier = "~=4.23" },
     { name = "tox-uv", specifier = "~=1.17" },

@@ -1,4 +1,5 @@
 import typing as t
+from collections import abc
 from enum import Enum, auto
 
 from pylox import grammar
@@ -59,10 +60,10 @@ class Resolver:
     def _end_scope(self) -> None:
         self._scopes.pop()
 
-    def _resolve_one(self, stmt: t.Union[grammar.Stmt, grammar.Expr]) -> None:
+    def _resolve_one(self, stmt: grammar.Stmt | grammar.Expr) -> None:
         stmt.accept(self)
 
-    def resolve(self, stmt: t.Sequence[t.Union[grammar.Expr, grammar.Stmt]]) -> None:
+    def resolve(self, stmt: abc.Sequence[grammar.Stmt]) -> None:
         try:
             for statement in stmt:
                 self._resolve_one(statement)
