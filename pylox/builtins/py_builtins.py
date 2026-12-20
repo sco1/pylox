@@ -6,8 +6,9 @@ import typing as t
 from collections import deque
 from pathlib import Path
 
-from pylox.callable import LoxCallable, LoxInstance
+from pylox.callable import LoxCallable
 from pylox.containers.array import LoxArray
+from pylox.containers.base import LoxContainer
 from pylox.environment import Environment
 from pylox.protocols.interpreter import SourceInterpreterProtocol
 from pylox.tokens import Token, TokenType
@@ -18,7 +19,7 @@ NUMERIC = t.Union[float, int]
 def _lox_arrayize(in_iter: t.Iterable) -> LoxArray:
     """Build a `LoxArray` instance to represent the input iterable."""
     out_array = LoxArray(0)
-    out_array.fields = deque(in_iter)
+    out_array.items = deque(in_iter)
 
     return out_array
 
@@ -145,7 +146,7 @@ class Len(BuiltinFunction):
         if isinstance(arguments[0], str):
             return len(arguments[0])
 
-        if isinstance(arguments[0], LoxInstance):
+        if isinstance(arguments[0], LoxContainer):
             return len(arguments[0])
 
         raise NotImplementedError(f"Object of type '{type(arguments[0]).__name__}' has no length.")
@@ -172,7 +173,7 @@ class Mean(BuiltinFunction):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[LoxArray]) -> float:
         """Return the sample arithmetic mean of the data in the input `LoxArray`."""
-        return statistics.mean(arguments[0].fields)
+        return statistics.mean(arguments[0].items)
 
 
 class Median(BuiltinFunction):
@@ -189,7 +190,7 @@ class Median(BuiltinFunction):
         If the input array contains an even number of data points, the median is interpolated by
         taking the average of the two middle values.
         """
-        return statistics.median(arguments[0].fields)
+        return statistics.median(arguments[0].items)
 
 
 class Min(BuiltinFunction):
@@ -213,7 +214,7 @@ class Mode(BuiltinFunction):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[LoxArray]) -> float:
         """Return the single most common data point from the input `LoxArray`."""
-        return statistics.mode(arguments[0].fields)
+        return statistics.mode(arguments[0].items)
 
 
 class Ord(BuiltinFunction):
@@ -323,7 +324,7 @@ class Std(BuiltinFunction):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[LoxArray]) -> float:
         """Return the sample standard deviation of the input `LoxArray`."""
-        return statistics.stdev(arguments[0].fields)
+        return statistics.stdev(arguments[0].items)
 
 
 class Str2Num(BuiltinFunction):

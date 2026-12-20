@@ -6,7 +6,13 @@ from rich.markup import escape
 
 from pylox import grammar
 from pylox.builtins.py_builtins import load_builtins
-from pylox.callable import LoxCallable, LoxClass, LoxFunction, LoxInstance
+from pylox.callable import (
+    LoxCallable,
+    LoxClass,
+    LoxFunction,
+    LoxInstance,
+    LoxPropertyAccess,
+)
 from pylox.environment import Environment
 from pylox.error import LoxBreakError, LoxContinueError, LoxReturnError, LoxRuntimeError
 from pylox.protocols.interpreter import LoxInterpreterProtocol
@@ -347,14 +353,14 @@ class Interpreter:
 
     def visit_Get(self, expr: grammar.Get) -> t.Any:
         object_ = self._evaluate(expr.object_)
-        if isinstance(object_, LoxInstance):
+        if isinstance(object_, LoxPropertyAccess):
             return object_.get(expr.name)
 
         raise LoxRuntimeError(expr.name, "Only instances have properties.")
 
     def visit_Set(self, expr: grammar.Set) -> t.Any:
         object_ = self._evaluate(expr.object_)
-        if not isinstance(object_, LoxInstance):
+        if not isinstance(object_, LoxPropertyAccess):
             raise LoxRuntimeError(expr.name, "Only instances have fields.")
 
         value = self._evaluate(expr.value)
