@@ -211,11 +211,16 @@ class Interpreter:
     def visit_While(self, stmt: grammar.While) -> None:
         try:
             while is_truthy(self._evaluate(stmt.condition)):
-                self._evaluate(stmt.body)
+                # Accept the continue but still make sure to increment
+                try:
+                    self._evaluate(stmt.body)
+                except LoxContinueError:
+                    pass
+
+                if stmt.increment is not None:
+                    self._evaluate(stmt.increment)
         except LoxBreakError:
             return
-        except LoxContinueError:
-            raise NotImplementedError from None
 
     def visit_Break(self, stmt: grammar.Break) -> None:
         raise LoxBreakError()

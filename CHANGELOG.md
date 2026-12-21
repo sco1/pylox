@@ -1,6 +1,17 @@
 # Changelog
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`<major>`.`<minor>`.`<patch>`)
 
+## [0.6.0]
+### Added
+* #7 Add implementation of the `continue` statement; no longer raises at runtime
+
+### Changed
+* Python 3.14 is now the minimum supported version
+* #9 Custom containers now utilize a generic `LoxContainer` base class to provide a better typing surface
+
+### Fixed
+* #13 Catch the AST printer up to the current language implementation
+
 ## [0.5.2]
 ### Changed
 * Python 3.12 is now the minimum supported version

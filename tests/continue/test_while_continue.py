@@ -7,7 +7,7 @@ from pylox.lox import Lox
 TEST_SRC = dedent(
     """\
     var a = 0;
-    while (a < 3) {
+    while (a < 4) {
         if (a == 2) {
             a = a + 1;
             continue;
@@ -19,14 +19,14 @@ TEST_SRC = dedent(
     }
     // expect: 0
     // expect: 1
+    // expect: 3
     """
 )
 
-EXPECTED_STDOUTS = ["0", "1"]
+EXPECTED_STDOUTS = ["0", "1", "3"]
 
 
-@pytest.mark.xfail(reason="Continue not implemented.")
-def test_while_break(capsys: pytest.CaptureFixture) -> None:
+def test_while_continue(capsys: pytest.CaptureFixture) -> None:
     interpreter = Lox()
     interpreter.run(TEST_SRC)
 

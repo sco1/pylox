@@ -281,13 +281,12 @@ class Parser:
 
         # Build the corresponding while loop block
         body = self._statement()
-        if increment is not None:
-            body = grammar.Block([body, grammar.Expression(increment)])
-
-        # Treat null condition as infinite loop (i.e. "while true")
         if condition is None:
+            # Treat null condition as infinite loop (i.e. "while true")
             condition = grammar.Literal(True)
-        body = grammar.While(condition, body)
+
+        # Retain increment so it can be re-evaluated in the event of a continue
+        body = grammar.While(condition, body, increment)
 
         if initializer is not None:
             body = grammar.Block([initializer, body])
@@ -351,7 +350,7 @@ class Parser:
         self._consume(TokenType.RIGHT_PAREN, "Expected ')' after condition.")
         body = self._statement()
 
-        return grammar.While(condition, body)
+        return grammar.While(condition, body, None)
 
     def _break_statement(self) -> grammar.Break:
         """

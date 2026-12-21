@@ -108,7 +108,10 @@ class AstPrinter:
         return self._parenthesize("print", stmt.expr_expression)
 
     def visit_While(self, stmt: grammar.While) -> str:
-        return self._parenthesize("while", stmt.condition, stmt.body)
+        if stmt.increment is None:
+            return self._parenthesize("while", stmt.condition, stmt.body)
+
+        return self._parenthesize("while-inc", stmt.condition, stmt.body, stmt.increment)
 
     def visit_Break(self, stmt: grammar.Break) -> str:
         return self._parenthesize(stmt.keyword.lexeme)

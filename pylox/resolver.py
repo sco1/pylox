@@ -84,7 +84,9 @@ class Resolver:
 
     def _resolve_function(self, function: grammar.Function, function_type: FunctionType) -> None:
         enclosing_function_type = self._current_func  # Cache to restore after resolving
+        enclosing_loop_type = self._current_loop
         self._current_func = function_type
+        self._current_loop = LoopType.NONE  # Loops outside the function don't apply inside
 
         self._begin_scope()
         for param in function.params:
@@ -95,6 +97,7 @@ class Resolver:
         self._end_scope()
 
         self._current_func = enclosing_function_type
+        self._current_loop = enclosing_loop_type
 
     def _declare(self, name: Token) -> None:
         """Add the variable `name` to the innermost scope & mark it as "not ready yet'."""
@@ -216,6 +219,9 @@ class Resolver:
         self._resolve_one(stmt.body)
 
         self._current_loop = current_loop
+
+        if stmt.increment is not None:
+            self._resolve_one(stmt.increment)
 
     def visit_Break(self, stmt: grammar.Break) -> None:
         if self._current_loop != LoopType.WHILE:

@@ -79,7 +79,7 @@ STATEMENT_PARSING_CASES = [
     ("while (x) { break; continue; }", "(while x (block (break) (continue)))"),
     (
         "for (var i = 0; i < 3; i = i + 1) print i;",
-        "(block (var i = 0) (while (< i 3) (block (print i) (; (= i (+ i 1))))))",
+        "(block (var i = 0) (while-inc (< i 3) (print i) (= i (+ i 1))))",
     ),
     ("for (;;) break;", "(while true (break))"),
     # Functions
