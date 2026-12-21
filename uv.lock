@@ -609,7 +609,7 @@ wheels = [
 
 [[package]]
 name = "sco1-pylox"
-version = "0.5.2"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "rich" },

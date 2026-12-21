@@ -23,6 +23,7 @@ For the sake of fitting within a decently sized text, the fully implemented Lox 
   * Integer division operator (`\`)
   * Both floats and integers are represented
     * Return type from operations follows Python3's semantics
+  * `continue` statements are available for `for` and `while` loops
   * Containers
     * `array()`
   * A basic `include` header system

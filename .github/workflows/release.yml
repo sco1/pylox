@@ -19,9 +19,9 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.13.x"
+          version: "0.14.x"
           enable-cache: false
 
       - name: Set up Python
@@ -36,4 +36,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" ./dist/pylox-*.whl
+        run: gh release upload "$TAG" ./dist/sco1_pylox-*.whl
