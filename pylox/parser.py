@@ -26,15 +26,19 @@ class Parser:
 
         self._current = 0
 
-    def parse(self) -> t.Optional[list[t.Union[grammar.Expr, grammar.Stmt]]]:
+    def parse(self) -> list[grammar.Stmt]:
         """
         Attempt to parse the loaded tokens into a list of statements/expressions.
 
-        All encountered errors will be reported to the interpreter & this method will return `None`.
+        All encountered errors will be reported to the interpreter. Statements that failed to parse
+        are omitted from the output, so the invoking interpreter should check its error state before
+        using the returned statements.
         """
         statements = []
         while not self._is_eof():
-            statements.append(self._declaration())
+            # Receives None if there was an error
+            if (stmt := self._declaration()) is not None:
+                statements.append(stmt)
 
         return statements
 
@@ -77,7 +81,7 @@ class Parser:
         Check if the current token matches the query token type.
 
         If the current token is a match, the token is consumed & retured. Otherwise, an error is
-        raised with the provided error message & a `ParseException` returned to assist with
+        raised with the provided error message & a `ParseException` raised to assist with
         synchronization.
         """
         if not self._check(query_token_type):
@@ -85,8 +89,8 @@ class Parser:
 
         return self._advance()
 
-    def _report_error(self, err: LoxParseError) -> ParseException:
-        """Report the provided error to the invoking interpreter & return an exception for sync."""
+    def _report_error(self, err: LoxParseError) -> t.NoReturn:
+        """Report the provided error to the invoking interpreter & raise an exception for sync."""
         self._interpreter.report_error(err)
 
         raise ParseException
@@ -118,7 +122,7 @@ class Parser:
 
             self._advance()
 
-    def _declaration(self) -> t.Any:
+    def _declaration(self) -> grammar.Stmt | None:
         """
         Parse the declaration grammar.
 
@@ -277,13 +281,12 @@ class Parser:
 
         # Build the corresponding while loop block
         body = self._statement()
-        if increment is not None:
-            body = grammar.Block([body, grammar.Expression(increment)])
-
-        # Treat null condition as infinite loop (i.e. "while true")
         if condition is None:
+            # Treat null condition as infinite loop (i.e. "while true")
             condition = grammar.Literal(True)
-        body = grammar.While(condition, body)
+
+        # Retain increment so it can be re-evaluated in the event of a continue
+        body = grammar.While(condition, body, increment)
 
         if initializer is not None:
             body = grammar.Block([initializer, body])
@@ -347,7 +350,7 @@ class Parser:
         self._consume(TokenType.RIGHT_PAREN, "Expected ')' after condition.")
         body = self._statement()
 
-        return grammar.While(condition, body)
+        return grammar.While(condition, body, None)
 
     def _break_statement(self) -> grammar.Break:
         """
@@ -388,7 +391,9 @@ class Parser:
         """
         statements = []
         while not self._check(TokenType.RIGHT_BRACE) and not self._is_eof():
-            statements.append(self._declaration())
+            # Receives None if there was an error
+            if (stmt := self._declaration()) is not None:
+                statements.append(stmt)
 
         self._consume(TokenType.RIGHT_BRACE, "Expected '}' after block.")
         return statements
@@ -451,7 +456,7 @@ class Parser:
 
     def _match_binary(
         self, expr_method: abc.Callable[..., grammar.Expr], *tokens: TokenType
-    ) -> grammar.Binary:
+    ) -> grammar.Expr:
         """
         Helper loop for Binary expression parsing.
 

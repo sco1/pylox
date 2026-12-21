@@ -22,7 +22,7 @@ class _Append(LoxCallable):
         return 1
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[t.Any]) -> None:
-        self.parent.fields.append(arguments[0])
+        self.parent.items.append(arguments[0])
 
 
 @dataclass
@@ -35,7 +35,7 @@ class _AppendLeft(LoxCallable):
         return 1
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[t.Any]) -> None:
-        self.parent.fields.appendleft(arguments[0])
+        self.parent.items.appendleft(arguments[0])
 
 
 @dataclass
@@ -48,7 +48,7 @@ class _Clear(LoxCallable):
         return 0
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list) -> None:
-        self.parent.fields.clear()
+        self.parent.items.clear()
 
 
 @dataclass
@@ -66,7 +66,7 @@ class _Join(LoxCallable):
 
         All array contents must be strings.
         """
-        return arguments[0].join(self.parent.fields)
+        return arguments[0].join(self.parent.items)
 
 
 @dataclass
@@ -80,7 +80,7 @@ class _Pop(LoxCallable):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list) -> t.Any:
         try:
-            return self.parent.fields.pop()
+            return self.parent.items.pop()
         except IndexError:
             raise LoxRuntimeError(self.call_token, "Cannot pop from empty array.") from None
 
@@ -96,7 +96,7 @@ class _PopLeft(LoxCallable):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list) -> t.Any:
         try:
-            return self.parent.fields.popleft()
+            return self.parent.items.popleft()
         except IndexError:
             raise LoxRuntimeError(self.call_token, "Cannot pop from empty array.") from None
 
@@ -111,7 +111,7 @@ class _Reverse(LoxCallable):
         return 0
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list) -> None:
-        self.parent.fields.reverse()
+        self.parent.items.reverse()
         return
 
 
@@ -129,11 +129,11 @@ class _Slice(LoxCallable):
         out_array = LoxArray(0)
 
         # Use islice since we can't slice a deque directly
-        out_array.fields = deque(itertools.islice(self.parent.fields, start, stop, step))
+        out_array.items = deque(itertools.islice(self.parent.items, start, stop, step))
         return out_array
 
 
-class LoxArray(LoxContainer):
+class LoxArray(LoxContainer[deque[t.Any]]):
     """
     A collection of heterogeneous data types.
 
@@ -142,14 +142,13 @@ class LoxArray(LoxContainer):
     """
 
     def __init__(self, size: int) -> None:
-        self.instance_of = LoxArray
-        self.fields = deque([None] * size)
+        self.items = deque([None] * size)
 
     def __str__(self) -> str:
         """Build a more `list`-like string representation to disguise that we're using `deque`."""
         # Manual loop rather than list comp since we need to explicitly handle None as "nil"
         out_contents = []
-        for thing in self.fields:
+        for thing in self.items:
             if thing is None:
                 out_contents.append("nil")
             elif isinstance(thing, LoxArray):
@@ -159,30 +158,30 @@ class LoxArray(LoxContainer):
 
         return f"[{', '.join(out_contents)}]"
 
-    def get(self, method_name: Token) -> LoxCallable:
+    def get(self, name: Token) -> LoxCallable:
         """Dispatch the matching Array method, or raise `LoxRuntimeError` if not defined."""
         try:
             # Check base indexing operations first
-            return super().get(method_name)
+            return super().get(name)
         except LoxRuntimeError:
             pass
 
-        match method_name.lexeme:
+        match name.lexeme:
             case "append":
-                return _Append(self, method_name)
+                return _Append(self, name)
             case "appendleft":
-                return _AppendLeft(self, method_name)
+                return _AppendLeft(self, name)
             case "clear":
-                return _Clear(self, method_name)
+                return _Clear(self, name)
             case "join":
-                return _Join(self, method_name)
+                return _Join(self, name)
             case "pop":
-                return _Pop(self, method_name)
+                return _Pop(self, name)
             case "popleft":
-                return _PopLeft(self, method_name)
+                return _PopLeft(self, name)
             case "reverse":
-                return _Reverse(self, method_name)
+                return _Reverse(self, name)
             case "slice":
-                return _Slice(self, method_name)
+                return _Slice(self, name)
             case _:
-                raise LoxRuntimeError(method_name, f"Undefined method: '{method_name.lexeme}'.")
+                raise LoxRuntimeError(name, f"Undefined method: '{name.lexeme}'.")

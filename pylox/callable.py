@@ -109,8 +109,20 @@ class LoxClass(LoxCallable):
         return f"<cls {self.name}>"
 
 
+class LoxPropertyAccess(ABC):  # pragma: no cover
+    """Base class for Lox values that support property access via `Get` & `Set` expressions."""
+
+    @abstractmethod
+    def get(self, name: Token) -> t.Any:
+        raise NotImplementedError
+
+    @abstractmethod
+    def set(self, name: Token, value: t.Any) -> None:
+        raise NotImplementedError
+
+
 @dataclass
-class LoxInstance:
+class LoxInstance(LoxPropertyAccess):
     instance_of: LoxClass
     fields: dict = field(default_factory=dict)
 

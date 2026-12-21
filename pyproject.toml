@@ -1,6 +1,6 @@
 [project]
 name = "sco1-pylox"
-version = "0.5.2"
+version = "0.6.0"
 description = "A Python interpreter for the Lox programming language."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,16 +15,15 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Interpreters",
     "Typing :: Typed",
 ]
 
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
-    "rich~=14.0",
+    "rich~=15.0",
     "typer~=0.12",
 ]
 
@@ -42,26 +41,21 @@ testgen = "tool.generate_tests:testgen_cli"
 
 [dependency-groups]
 dev = [
-    "black~=25.0",
     "flake8~=7.1",
     "flake8-annotations~=3.1",
     "flake8-define-class-attributes~=0.2",
-    "isort~=7.0",
-    "mypy~=1.14",
+    "isort~=9.0",
     "pre-commit~=4.0",
-    "pytest~=8.3",
-    "pytest-check~=2.4",
+    "pytest~=9.2",
+    "pytest-check~=3.2",
     "pytest-cov~=7.0",
-    "pytest-randomly~=4.0",
-    "ruff~=0.9",
+    "pytest-randomly~=5.1",
+    "ruff~=0.17",
     "sco1-bumper~=2.0",
-    "time-machine~=2.15",
     "tox~=4.23",
     "tox-uv~=1.17",
+    "ty~=1.5",
 ]
-
-[tool.black]
-line-length = 100
 
 [tool.isort]
 case_sensitive = true
@@ -70,19 +64,11 @@ no_lines_before = "LOCALFOLDER"
 order_by_type = false
 profile = "black"
 
-[tool.mypy]
-disallow_incomplete_defs = true
-disallow_untyped_calls = true
-disallow_untyped_decorators = true
-disallow_untyped_defs = true
-enable_error_code = "exhaustive-match"
-ignore_missing_imports = true
-no_implicit_optional = true
-show_error_codes = true
-warn_redundant_casts = true
-warn_return_any = true
-warn_unused_configs = true
-warn_unused_ignores = true
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
 
 [tool.uv.build-backend]
 module-name = "pylox"

@@ -22,7 +22,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["True", "True"]
+EXPECTED_STDOUTS = ["true", "true"]
 
 
 def test_mutual_recursion(capsys: pytest.CaptureFixture) -> None:

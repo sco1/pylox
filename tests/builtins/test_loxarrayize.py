@@ -17,4 +17,4 @@ def test_lox_arrayize(in_iter: t.Iterable, truth_deque: deque) -> None:
     arr = _lox_arrayize(in_iter)
 
     assert isinstance(arr, LoxArray)
-    assert arr.fields == truth_deque
+    assert arr.items == truth_deque

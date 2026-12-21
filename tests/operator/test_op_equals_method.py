@@ -23,7 +23,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["True", "True"]
+EXPECTED_STDOUTS = ["true", "true"]
 
 
 def test_equals_method(capsys: pytest.CaptureFixture) -> None:

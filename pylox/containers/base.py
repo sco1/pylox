@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import typing as t
+from collections import abc
 from dataclasses import dataclass
 
-from pylox.callable import LoxCallable, LoxInstance
+from pylox.callable import LoxCallable, LoxPropertyAccess
 from pylox.error import LoxRuntimeError
 from pylox.protocols.interpreter import SourceInterpreterProtocol
 from pylox.tokens import Token
@@ -22,7 +23,7 @@ class _ContainerSetter(LoxCallable):
         idx, value = arguments
 
         try:
-            self.parent.fields[idx] = value
+            self.parent.items[idx] = value
         except IndexError:
             raise LoxRuntimeError(self.call_token, "Assignment index out of range.") from None
 
@@ -38,36 +39,49 @@ class _ContainerGetter(LoxCallable):
 
     def call(self, interpreter: SourceInterpreterProtocol, arguments: list[t.Any]) -> t.Any:
         try:
-            return self.parent.fields[arguments[0]]
+            return self.parent.items[arguments[0]]
         except IndexError:
             raise LoxRuntimeError(self.call_token, "Index out of range.") from None
 
 
-class LoxContainer(LoxInstance):
+class LoxContainer[T: abc.MutableSequence[t.Any]](LoxPropertyAccess):
     """
     Base class for Lox's container types.
 
     Since we've defined our builtin calls as objects already, we have to get creative with method
-    access. Methods are dispatched from the instance's `Get` expression as instances of
+    access. Methods are dispatched from the container's `Get` expression as instances of
     `LoxCallable`. `Set` expressions are blocked by default.
+
+    Container contents are stored in `items`, whose type is specified by the subclass; containers of
+    the same type compare equal if their contents are equal.
     """
 
+    items: T
+
+    __hash__ = None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, LoxContainer) or type(self) is not type(other):
+            return NotImplemented
+
+        return self.items == other.items
+
     def __len__(self) -> int:
-        return len(self.fields)
+        return len(self.items)
 
     def __str__(self) -> str:
-        return str(self.fields)
+        return str(self.items)
 
-    def get(self, method_name: Token) -> LoxCallable:
+    def get(self, name: Token) -> LoxCallable:
         """Define basic setting & indexing methods."""
-        match method_name.lexeme:
+        match name.lexeme:
             case "get":
-                return _ContainerGetter(self, method_name)
+                return _ContainerGetter(self, name)
             case "set":
-                return _ContainerSetter(self, method_name)
+                return _ContainerSetter(self, name)
             case _:
-                raise LoxRuntimeError(method_name, f"Undefined method: '{method_name.lexeme}'")
+                raise LoxRuntimeError(name, f"Undefined method: '{name.lexeme}'")
 
-    def set(self, name: Token, val: t.Any) -> None:
+    def set(self, name: Token, value: t.Any) -> None:
         """Block `Set` expression, all methods dispatched by `Get` expressions."""
-        raise LoxRuntimeError(val, "Cannot add properties to LoxSet.")
+        raise LoxRuntimeError(name, "Cannot add properties to containers.")

@@ -20,7 +20,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["good", "block", "True"]
+EXPECTED_STDOUTS = ["good", "block", "true"]
 
 
 def test_if(capsys: pytest.CaptureFixture) -> None:

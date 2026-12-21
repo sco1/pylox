@@ -1,4 +1,4 @@
-import typing as t
+from collections import abc
 from enum import Enum, auto
 
 from pylox import grammar
@@ -59,10 +59,10 @@ class Resolver:
     def _end_scope(self) -> None:
         self._scopes.pop()
 
-    def _resolve_one(self, stmt: t.Union[grammar.Stmt, grammar.Expr]) -> None:
+    def _resolve_one(self, stmt: grammar.Stmt | grammar.Expr) -> None:
         stmt.accept(self)
 
-    def resolve(self, stmt: t.Sequence[t.Union[grammar.Expr, grammar.Stmt]]) -> None:
+    def resolve(self, stmt: abc.Sequence[grammar.Stmt]) -> None:
         try:
             for statement in stmt:
                 self._resolve_one(statement)
@@ -84,7 +84,9 @@ class Resolver:
 
     def _resolve_function(self, function: grammar.Function, function_type: FunctionType) -> None:
         enclosing_function_type = self._current_func  # Cache to restore after resolving
+        enclosing_loop_type = self._current_loop
         self._current_func = function_type
+        self._current_loop = LoopType.NONE  # Loops outside the function don't apply inside
 
         self._begin_scope()
         for param in function.params:
@@ -95,6 +97,7 @@ class Resolver:
         self._end_scope()
 
         self._current_func = enclosing_function_type
+        self._current_loop = enclosing_loop_type
 
     def _declare(self, name: Token) -> None:
         """Add the variable `name` to the innermost scope & mark it as "not ready yet'."""
@@ -216,6 +219,9 @@ class Resolver:
         self._resolve_one(stmt.body)
 
         self._current_loop = current_loop
+
+        if stmt.increment is not None:
+            self._resolve_one(stmt.increment)
 
     def visit_Break(self, stmt: grammar.Break) -> None:
         if self._current_loop != LoopType.WHILE:

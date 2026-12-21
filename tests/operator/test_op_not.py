@@ -23,7 +23,7 @@ TEST_SRC = dedent(
     """
 )
 
-EXPECTED_STDOUTS = ["False", "True", "True", "False", "False", "True", "False", "False"]
+EXPECTED_STDOUTS = ["false", "true", "true", "false", "false", "true", "false", "false"]
 
 
 def test_not(capsys: pytest.CaptureFixture) -> None:

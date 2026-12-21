@@ -9,7 +9,7 @@ TEST_SRC = dedent(
     var a = 0;
     while (a < 2) {
         print a;
-        for (var b = 10; b < 12; b = b + 1) {
+        for (var b = 10; b < 13; b = b + 1) {
             print "inner";
             if (b == 11) continue; else print b;
         }
@@ -18,17 +18,35 @@ TEST_SRC = dedent(
     // expect: 0
     // expect: inner
     // expect: 10
+    // expect: inner
+    // expect: inner
+    // expect: 12
     // expect: 1
     // expect: inner
     // expect: 10
+    // expect: inner
+    // expect: inner
+    // expect: 12
     """
 )
 
-EXPECTED_STDOUTS = ["0", "inner", "10", "1", "inner", "10"]
+EXPECTED_STDOUTS = [
+    "0",
+    "inner",
+    "10",
+    "inner",
+    "inner",
+    "12",
+    "1",
+    "inner",
+    "10",
+    "inner",
+    "inner",
+    "12",
+]
 
 
-@pytest.mark.xfail(reason="Continue not implemented.")
-def test_nested_mixed_break(capsys: pytest.CaptureFixture) -> None:
+def test_nested_mixed_continue(capsys: pytest.CaptureFixture) -> None:
     interpreter = Lox()
     interpreter.run(TEST_SRC)
 

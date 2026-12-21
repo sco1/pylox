@@ -1,4 +1,3 @@
-import typing as t
 from pathlib import Path
 from textwrap import dedent
 
@@ -32,9 +31,11 @@ PROTOCOL_IMPORT_BLOCK = dedent(
     from pylox import grammar"""
 )
 
+# Use positional only parameters so we can match the protocol without having to use "expr" for both
+# expression & statement visitors. Ideally we'd give them each their own names, but this keeps the
+# protocol simple
 VISIT_PATTERN = (
-    "{indent}def visit_{class_name}(self, expr: grammar.{class_name}) -> t.Any:\n"
-    "{indent}{indent}...\n"
+    "{indent}def visit_{class_name}(self, expr: grammar.{class_name}, /) -> t.Any: ...\n"
 )
 
 # Top level keys are classes that will subclass Expr
@@ -57,14 +58,14 @@ EXPR_STRUCT = {
 
 STMT_STRUCT = {
     "Block": {"statements": "list[Stmt]"},
-    "Class": {"name": "Token", "superclass": "t.Optional[Variable]", "methods": "list[Function]"},
+    "Class": {"name": "Token", "superclass": "Variable | None", "methods": "list[Function]"},
     "Expression": {"expr_expression": "Expr"},
     "Function": {"name": "Token", "params": "list[Token]", "body": "list[Stmt]"},
-    "If": {"condition": "Expr", "then_branch": "Stmt", "else_branch": "t.Optional[Stmt]"},
-    "Var": {"name": "Token", "initializer": "t.Optional[Expr]"},
-    "Return": {"keyword": "Token", "value": "t.Optional[Expr]"},
+    "If": {"condition": "Expr", "then_branch": "Stmt", "else_branch": "Stmt | None"},
+    "Var": {"name": "Token", "initializer": "Expr | None"},
+    "Return": {"keyword": "Token", "value": "Expr | None"},
     "Print": {"expr_expression": "Expr"},
-    "While": {"condition": "Expr", "body": "Stmt"},
+    "While": {"condition": "Expr", "body": "Stmt", "increment": "Expr | None"},
     "Break": {"keyword": "Token"},
     "Continue": {"keyword": "Token"},
 }
@@ -72,8 +73,8 @@ STMT_STRUCT = {
 
 def _gen_classdef(
     class_name: str,
-    inherits_from: t.Optional[str] = None,
-    class_attributes: t.Optional[dict[str, str]] = None,
+    inherits_from: str | None = None,
+    class_attributes: dict[str, str] | None = None,
     slotted: bool = True,
     eq: bool = False,
 ) -> str:
@@ -119,7 +120,7 @@ def _gen_classdef(
         components.append(
             (
                 f"{INDENT}def accept(self, visitor: VisitorProtocol) -> t.Any:\n"
-                f"{INDENT*2}return visitor.visit_{class_name}(self)"
+                f"{INDENT * 2}return visitor.visit_{class_name}(self)"
             )
         )
     else:
@@ -128,7 +129,7 @@ def _gen_classdef(
             (
                 f"{INDENT}@abstractmethod\n"
                 f"{INDENT}def accept(self, visitor: VisitorProtocol) -> t.Any:\n"
-                f"{INDENT*2}return NotImplemented"
+                f"{INDENT * 2}return NotImplemented"
             )
         )
 

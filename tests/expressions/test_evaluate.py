@@ -1,27 +1,20 @@
 import pytest
-import pytest_check as check
 
 from pylox.lox import Lox
-from pylox.parser import Parser
-from pylox.scanner import Scanner
 
 # Base test cases from https://github.com/munificent/craftinginterpreters/blob/master/test/expressions/evaluate.lox
-EVALUATION_PARSING_CASES = [
-    ("(5 - (3 - 1)) + -1", 2),
+EVALUATION_CASES = [
+    ("(5 - (3 - 1)) + -1", "2"),
 ]
 
 
-@pytest.mark.xfail(reason="Not updated for new interpreter flow")
-@pytest.mark.parametrize(("in_src", "truth_value"), EVALUATION_PARSING_CASES)
-def test_expression_parsing(in_src: str, truth_value: float) -> None:
+@pytest.mark.parametrize(("in_src", "truth_out"), EVALUATION_CASES)
+def test_expression_evaluation(in_src: str, truth_out: str, capsys: pytest.CaptureFixture) -> None:
     interpreter = Lox()
-    scanner = Scanner(in_src, interpreter)
-    tokens = scanner.scan_tokens()
+    interpreter.run(f"print {in_src};")
 
-    parser = Parser(tokens, interpreter)
-    expr = parser.parse()
+    assert not interpreter.had_error
+    assert not interpreter.had_runtime_error
 
-    check.is_false(interpreter.had_error)
-
-    _, val = interpreter.interpreter.interpret(expr)  # type: ignore[arg-type]
-    check.equal(val, truth_value)
+    all_out = capsys.readouterr().out.strip()
+    assert all_out == truth_out

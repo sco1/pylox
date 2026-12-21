@@ -144,7 +144,7 @@ class Block(Stmt):
 @dataclass(slots=True, eq=False)
 class Class(Stmt):
     name: Token
-    superclass: t.Optional[Variable]
+    superclass: Variable | None
     methods: list[Function]
 
     def accept(self, visitor: VisitorProtocol) -> t.Any:
@@ -173,7 +173,7 @@ class Function(Stmt):
 class If(Stmt):
     condition: Expr
     then_branch: Stmt
-    else_branch: t.Optional[Stmt]
+    else_branch: Stmt | None
 
     def accept(self, visitor: VisitorProtocol) -> t.Any:
         return visitor.visit_If(self)
@@ -182,7 +182,7 @@ class If(Stmt):
 @dataclass(slots=True, eq=False)
 class Var(Stmt):
     name: Token
-    initializer: t.Optional[Expr]
+    initializer: Expr | None
 
     def accept(self, visitor: VisitorProtocol) -> t.Any:
         return visitor.visit_Var(self)
@@ -191,7 +191,7 @@ class Var(Stmt):
 @dataclass(slots=True, eq=False)
 class Return(Stmt):
     keyword: Token
-    value: t.Optional[Expr]
+    value: Expr | None
 
     def accept(self, visitor: VisitorProtocol) -> t.Any:
         return visitor.visit_Return(self)
@@ -209,6 +209,7 @@ class Print(Stmt):
 class While(Stmt):
     condition: Expr
     body: Stmt
+    increment: Expr | None
 
     def accept(self, visitor: VisitorProtocol) -> t.Any:
         return visitor.visit_While(self)

@@ -22,8 +22,8 @@ def test_is_truthy(in_val: t.Any, truth_out: bool) -> None:
 
 STRINGIFY_TEST_CASES = [
     (None, "nil"),
-    (False, "False"),
-    (True, "True"),
+    (False, "false"),
+    (True, "true"),
     (1.0, "1.0"),
     ("hi", "hi"),
 ]

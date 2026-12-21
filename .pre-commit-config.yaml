@@ -1,18 +1,15 @@
 ci:
+  skip: [ty]
   autoupdate_schedule: quarterly
 
 repos:
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 25.9.0
-    hooks:
-      - id: black
   - repo: https://github.com/pycqa/isort
-    rev: 7.0.0
+    rev: 10.0.0b4
     hooks:
       - id: isort
         name: isort
   - repo: https://github.com/pycqa/flake8
-    rev: 7.3.0
+    rev: 7.5.0
     hooks:
       - id: flake8
         additional_dependencies:
@@ -36,6 +33,12 @@ repos:
       -  id: python-check-blanket-type-ignore
       -  id: python-use-type-annotations
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.1
+    rev: v0.17.8
     hooks:
       - id: ruff-check
+      - id: ruff-format
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.5.0
+    hooks:
+      - id: ty
+        args: [--isolated, --no-python-downloads]
