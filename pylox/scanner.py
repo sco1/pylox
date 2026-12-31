@@ -95,7 +95,7 @@ class Scanner:
         An integer `offset` may be specified to look further ahead in the source; this offset is
         0-indexed, where the default value of `0` will return the next character.
         """
-        if self._is_eof():
+        if self._current + offset >= len(self.src):
             return "\0"
 
         return self.src[self._current + offset]
@@ -150,16 +150,15 @@ class Scanner:
         Both integers and floats are consumed into the single `NUMBER` token type. However, Lox does
         distinguish between integers and floats.
 
-        NOTE: Leading & trailing decimals are not supported (e.g. `.123` and `123.`)
+        A decimal point can precede or follow the digits (e.g. `.123` and `123.`).
         """
         # Consume digits until we get to a non-digit
         while self._peek().isdigit():
             self._advance()
 
-        # Check for fractional component
-        # Use peek offset to check the character after the period
-        is_float = False
-        if self._peek() == "." and self._peek(offset=1).isdigit():
+        # Leave the dot in property access (e.g. 123.foo) for the parser.
+        is_float = self.src[self._start] == "."
+        if not is_float and self._peek() == "." and not is_alpha(self._peek(1)):
             is_float = True
             self._advance()  # Consume the period
 
@@ -277,6 +276,8 @@ class Scanner:
                 self._add_token(TokenType.RIGHT_BRACE)
             case ",":
                 self._add_token(TokenType.COMMA)
+            case "." if self._peek().isdigit():
+                self._number()
             case ".":
                 self._add_token(TokenType.DOT)
             case "-":

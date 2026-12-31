@@ -69,4 +69,4 @@ arguments: expression ( "," expression )*
 
 ## Notes
 ### Metasyntax
-* Capitalized terminals indicate lexemes whose text representation may vary (e.g. `NUMBER` could be `123`, `12.34`, etc.)
+* Capitalized terminals indicate lexemes whose text representation may vary (e.g. `NUMBER` could be `123`, `12.34`, `.123`, or `123.`)

@@ -1,18 +1,11 @@
-from textwrap import dedent
-
 import pytest
 
 from pylox.lox import Lox
 
 # Base cases from https://github.com/munificent/craftinginterpreters/blob/master/test/number/decimal_point_at_eof.lox
-TEST_SRC = dedent(
-    """\
-    // [line 2] Error at end: Expect property name after '.'.
-    123.
-    """
-)
+TEST_SRC = "123."
 
-EXPECTED_STDOUTS = ["3:1: LoxParseError: Expected property name after '.'."]
+EXPECTED_STDOUTS = ["1:1: LoxParseError: Expected ';' after value."]
 
 
 def test_decimal_point_at_eof(capsys: pytest.CaptureFixture) -> None:
